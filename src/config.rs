@@ -152,7 +152,7 @@ impl Overrides {
                     o.config = Some(PathBuf::from(v));
                     continue;
                 }
-                _ => return Err(format!("알 수 없는 인자: {arg}\n\n{USAGE}")),
+                _ => return Err("unknown CLI argument".into()),
             };
             let v = match inline {
                 Some(v) => v,
@@ -1026,7 +1026,7 @@ mod tests {
         assert_eq!(cli.title.as_deref(), Some("My App"));
         assert_eq!(cli.config, Some(PathBuf::from("custom.json")));
 
-        assert!(Overrides::from_args(["--bogus"]).unwrap_err().contains("--bogus"));
+        assert_eq!(Overrides::from_args(["--bogus=value"]).unwrap_err(), "unknown CLI argument");
         assert!(Overrides::from_args(["--url"]).is_err());
         assert_eq!(Overrides::from_args(Vec::<String>::new()).unwrap(), Overrides::default());
 

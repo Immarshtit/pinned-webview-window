@@ -438,7 +438,7 @@ fn main() {
     let settings = match config::load_settings() {
         Ok(s) => s,
         Err(e) => {
-            log(&format!("설정 로드 실패: {e}"));
+            log("설정 로드 실패");
             error_box(None, &e);
             return;
         }
@@ -1470,11 +1470,19 @@ fn on_new_window(args: &ICoreWebView2NewWindowRequestedEventArgs) {
 }
 
 fn redact_url_for_log(url: &str, n: usize) -> String {
-    let s = url.split(['?', '#']).next().unwrap_or_default();
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return "[redacted]".into();
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    let host = authority.rsplit('@').next().unwrap_or_default();
+    let s = format!("{scheme}://{host}");
+    if Origin::parse(&s).is_none() {
+        return "[redacted]".into();
+    }
     if s.chars().count() > n {
         format!("{}…", s.chars().take(n).collect::<String>())
     } else {
-        s.to_string()
+        s
     }
 }
 
@@ -2108,13 +2116,14 @@ mod tests {
     const TEST_INTER_B64: &str = "MIIBNTCB3aADAgECAgkAithefaH/4HwwCgYIKoZIzj0EAwIwITEfMB0GA1UEAxMWZHNoLXVuaXQtaW50ZXIuaW52YWxpZDAeFw0yNjExMjcwNzU3MDJaFw00NjExMjgwNzU3MDJaMCExHzAdBgNVBAMTFmRzaC11bml0LWludGVyLmludmFsaWQwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAQYiCmr7Q61JvAsdbH/Jr+Ezi7/bhypsNFnX1Y8kJcXpukZKhcq+cCOect9+oCE7ETzSspBzAeyF2vocimxcVdjMAoGCCqGSM49BAMCA0cAMEQCIAwNLFHuA642Xa4An3yyUVC77PWoMQ9559lv47qg33cAAiA/qJdJU4uCXfIQNOI4ABWkLV7lrZp2bqQ7CcsZEc6d0g==";
 
     #[test]
-    fn url_logs_strip_query_and_fragment_before_truncation() {
+    fn url_logs_keep_only_origin_before_truncation() {
         for suffix in ["", "?q=1", "#section", "?q=1#section", "#section?q=1"] {
-            let url = format!("https://example.test/한글{suffix}");
-            assert_eq!(super::redact_url_for_log(&url, 100), "https://example.test/한글");
+            let url = format!("https://user:pass@example.test:8443/한글{suffix}");
+            assert_eq!(super::redact_url_for_log(&url, 100), "https://example.test:8443");
+            assert_eq!(super::redact_url_for_log(&url, 10), "https://ex…");
         }
-        assert_eq!(super::redact_url_for_log("한글문서?q", 2), "한글…");
-        assert_eq!(super::redact_url_for_log("?q", 10), "");
+        assert_eq!(super::redact_url_for_log("https://example.test/path", 100), "https://example.test");
+        assert_eq!(super::redact_url_for_log("data:text/plain,private", 100), "[redacted]");
     }
 
     fn app_origin() -> Origin {
