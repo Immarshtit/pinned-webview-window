@@ -1,0 +1,13 @@
+{
+  "url": "https://app.example.test:8443/",
+  "root_ca_path": "C:\\path\\to\\root-ca.crt",
+  "root_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "title": "Pinned WebView",
+  "disable_gpu": true,
+  "browser_args": null,
+  "extra_browser_args": "",
+  "hide_when_minimized": true,
+  "suspend_when_minimized": false,
+  "devtools": false,
+  "allow_web_frames": true
+}

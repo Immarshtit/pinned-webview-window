@@ -1,0 +1,30 @@
+# Rust build output
+/target/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs / backups
+*.log
+*.log.old
+*.bak
+*.bak-*
+
+# Local configuration and secrets (never commit)
+settings.json
+window.json
+*.crt
+*.cer
+*.der
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
